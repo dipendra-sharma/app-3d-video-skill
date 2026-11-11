@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+*.mp4
+music.wav
+stills/
+check/
+sheet.png
+check_sheet.png

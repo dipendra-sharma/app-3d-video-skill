@@ -1,8 +1,8 @@
 # Engine API
 
 Signatures as they appear in `engine/`. Coordinates: top-left origin, y down, full-res pixels.
-Time: `t` in seconds, `b = t / BEAT` in beats. The worked project `~/.claude/skills/app-3d-video/template/scenes.swift`
-uses most of this and is the best reference for idiom.
+Time: `t` in seconds, `b = t / BEAT` in beats. The worked project, `template/scenes.swift` in the
+`app-3d-video` skill, uses most of this and is the best reference for idiom.
 
 ## Contents
 - Video: globals · colour · easing · drawing · type · symbols · textures & reactive · looks · devices & UI · optics · finishing · entry points

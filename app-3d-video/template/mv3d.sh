@@ -4,13 +4,15 @@
 #   bash mv3d.sh stills 0.5,4.6,10.1      beats -> stills/ + sheet.png (SUB=1, fast)
 #   bash mv3d.sh video [out.mp4]          full render, SUB=5 motion blur, two 3D passes per sub-frame
 #   bash mv3d.sh frames out.mp4 2.5,6.3   extract frames from a finished MP4 — SECONDS, not beats
+#   PLATFORM=android bash mv3d.sh ...     the same project on an Android phone (default: PLATFORM in project.env)
 set -e
 SKILL="${MOTION_VIDEO_SKILL:-$HOME/.claude/skills/motion-video}"
 P="$(cd "$(dirname "$0")" && pwd)"; CMD="$1"
-set -a; source "$P/project.env"; set +a
+ASKED_PLATFORM="${PLATFORM:-}"
+set -a; source "$P/project.env"; PLATFORM="${ASKED_PLATFORM:-${PLATFORM:-ios}}"; set +a
 B="$P/.build"; mkdir -p "$B"
 build_video() {
-  cat "$SKILL/engine/video_core.swift" "$P/s3d.swift" "$P/scenes.swift" "$SKILL/engine/video_main.swift" > "$B/video.swift"
+  cat "$SKILL/engine/video_core.swift" "$P/s3d.swift" "$P/device.swift" "$P/scenes.swift" "$SKILL/engine/video_main.swift" > "$B/video.swift"
   swiftc -O "$B/video.swift" -o "$B/render" 2>&1 | grep -E "error" -A3 || true
   [ -x "$B/render" ] && [ "$B/render" -nt "$B/video.swift" ] || { echo "video build failed"; exit 1; }
 }

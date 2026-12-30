@@ -77,8 +77,10 @@ let MATERIAL_ICONS: [String: UniChar] = [
 ]
 func materialIcon(_ name: String, _ pt: CGFloat, _ c: CGPoint, _ col: CGColor, alpha: CGFloat) {
     guard let ANDROID_SYMBOLS, let code = MATERIAL_ICONS[name] else { fatalError("no Android icon for \"\(name)\": add it to MATERIAL_ICONS") }
-    let glyphs = tp(String(utf16CodeUnits: [code], count: 1), CTFontCreateWithFontDescriptor(ANDROID_SYMBOLS, pt * 1.3, nil) as NSFont)
-    guard !glyphs.path.isEmpty else { fatalError("MaterialSymbols.ttf has no glyph for \"\(name)\"") }
+    let symbols = CTFontCreateWithFontDescriptor(ANDROID_SYMBOLS, pt * 1.3, nil)
+    var character = code, glyph: CGGlyph = 0
+    guard CTFontGetGlyphsForCharacters(symbols, &character, &glyph, 1) else { fatalError("MaterialSymbols.ttf has no glyph for \"\(name)\"") }
+    let glyphs = tp(String(utf16CodeUnits: [code], count: 1), symbols as NSFont)
     let box = glyphs.path.boundingBox
     drawTP(glyphs, c.x - box.midX, c.y - box.midY, .solid(col), alpha: alpha)
 }

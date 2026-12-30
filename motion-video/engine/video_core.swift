@@ -109,7 +109,8 @@ func font(_ size: CGFloat, _ w: NSFont.Weight, rounded: Bool = false, mono: Bool
 struct TP { let path: CGPath; let width: CGFloat; let asc: CGFloat; let desc: CGFloat }
 var tcache: [String: TP] = [:]
 func tp(_ s: String, _ f: NSFont, kern: CGFloat = 0) -> TP {
-    let key = "\(s)|\(f.fontName)|\(f.pointSize)|\(kern)"
+    let features = CTFontCopyFeatureSettings(f).map { "\($0)" } ?? ""
+    let key = "\(s)|\(f.fontName)|\(f.pointSize)|\(kern)|\(features)"
     if let c = tcache[key] { return c }
     let attr = NSAttributedString(string: s, attributes: [.font: f, .kern: kern])
     let line = CTLineCreateWithAttributedString(attr)

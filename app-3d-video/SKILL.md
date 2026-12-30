@@ -22,13 +22,18 @@ carries data still only dips and pops; the mascot does the bouncing.
 ## Start from the template
 
 ```bash
-cp -R ~/.claude/skills/app-3d-video/template ~/Movies/MotionVideo/<slug>
+mkdir -p ~/Movies/MotionVideo
+cp -R "${CLAUDE_SKILL_DIR}/template" ~/Movies/MotionVideo/<slug>
+cp -R "${CLAUDE_SKILL_DIR}/../motion-video" ~/Movies/MotionVideo/<slug>/
 cd ~/Movies/MotionVideo/<slug>
 bash mv3d.sh audio                   # score.swift -> music.wav, prints levels; run before stills
 bash mv3d.sh stills 0.5,4.6,10.1     # BEATS -> stills/ + sheet.png
 bash mv3d.sh video                   # out.mp4, about 5 min for 20 s with one phone: run in the background
 bash mv3d.sh frames out.mp4 2.5,6.3  # SECONDS -> check/ + check_sheet.png
 ```
+
+`${CLAUDE_SKILL_DIR}` is the folder this file is in; if it is not filled in, use that folder's real path. The second
+copy puts the engine in the project, so the project still renders after the skill is updated or moved.
 
 Branding lives in the `BRAND` block at the top of `scenes.swift`: `APP_NAME` (end-card wordmark), `APP_VERSION`
 (the 3D number; re-check its size and position on stills when the length changes), `LABEL` (small label over the

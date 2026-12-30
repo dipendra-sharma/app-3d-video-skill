@@ -6,8 +6,11 @@
 #   bash mv3d.sh frames out.mp4 2.5,6.3   extract frames from a finished MP4 — SECONDS, not beats
 #   PLATFORM=android bash mv3d.sh ...     the same project on an Android phone (default: PLATFORM in project.env)
 set -eo pipefail
-SKILL="${MOTION_VIDEO_SKILL:-$HOME/.claude/skills/motion-video}"
 P="$(cd "$(dirname "$0")" && pwd)"; CMD="$1"
+SKILL="$HOME/.claude/skills/motion-video"
+[ -d "$P/motion-video" ] && SKILL="$P/motion-video"
+SKILL="${MOTION_VIDEO_SKILL:-$SKILL}"
+[ -f "$SKILL/engine/video_core.swift" ] || { echo "motion-video engine not found in $SKILL: copy the motion-video skill folder into $P, or set MOTION_VIDEO_SKILL to it"; exit 1; }
 ASKED_PLATFORM="${PLATFORM:-}"
 set -a; source "$P/project.env"; PLATFORM="${ASKED_PLATFORM:-${PLATFORM:-ios}}"; set +a
 B="$P/.build"; mkdir -p "$B"

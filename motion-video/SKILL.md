@@ -64,8 +64,9 @@ card) sit on downbeats. See `references/motion-direction.md` for tone presets an
 ### 5. Project folder
 Work in `~/Movies/MotionVideo/<slug>/` (persists for later revisions):
 ```
-mkdir -p ~/Movies/MotionVideo/<slug> && cp ~/.claude/skills/app-3d-video/template/{project.env,score.swift} ~/Movies/MotionVideo/<slug>/
+mkdir -p ~/Movies/MotionVideo/<slug> && cp "${CLAUDE_SKILL_DIR}"/../app-3d-video/template/{project.env,score.swift} ~/Movies/MotionVideo/<slug>/
 ```
+`${CLAUDE_SKILL_DIR}` is the folder this file is in; if it is not filled in, use that folder's real path.
 Edit `project.env` (BPM, DURATION, W, H, FPS), put brand assets in `assets/`, then rewrite `score.swift` and
 write `scenes.swift`. Reassign the palette vars (`INK`, `TEAL`, `MINT`, `GREEN`, `GLOW`, `PAPER`,
 `DARKTEXT`, `ORANGE`, `DARK_MID`, `LIGHT_GLOW_A/B`) at the top of `scenes.swift` for the brand.
@@ -79,7 +80,7 @@ The video reads `music.wav` for audio-reactive elements, so render audio before 
 ### 7. Scenes, then stills review — at least two rounds
 Write `scenes.swift` defining `func render(_ t: Double, frame: Int)`, then:
 ```
-~/.claude/skills/motion-video/scripts/mv.sh <dir> stills 0.5,2,4.25,6,8.5,10,13,16,20,22.5
+"${CLAUDE_SKILL_DIR}/scripts/mv.sh" <dir> stills 0.5,2,4.25,6,8.5,10,13,16,20,22.5
 ```
 Open `<dir>/sheet.png` with Read and go through the checklist in `references/motion-direction.md`
 (overlaps at spring overshoot, clipped descenders, text too small, muddy crossfades,

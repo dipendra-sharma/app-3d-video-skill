@@ -1,6 +1,6 @@
 # App 3D video: Claude Code skills
 
-Two Claude Code skills that make a 20-second vertical promo video for an iOS app: a 3D iPhone in a bright, warm
+Two Claude Code skills that make a 20-second vertical promo video for an iOS or Android app: a 3D phone in a bright, warm
 scene, a little mascot that hops around and presses the app's UI, headlines timed to the beat, and an original
 music track. Everything renders on your Mac with Swift (SceneKit, CoreGraphics, AVFoundation), so you don't need a
 video editor or ffmpeg.
@@ -17,7 +17,7 @@ Sample render (the bundled example, 20 s): [app-3d-video-sample.mp4](https://git
 
 - A Mac (Apple silicon recommended; a full 20 s render takes about 5 minutes on an M-series chip)
 - Xcode command line tools: `xcode-select --install`
-- Python 3 with `numpy` (the scripts use it to measure audio levels and make contact sheets)
+- Python 3 with `numpy` and `Pillow` (the scripts use them to measure audio levels and make contact sheets)
 - Claude Code
 
 ## Install
@@ -50,7 +50,8 @@ bash mv3d.sh audio
 bash mv3d.sh video
 ```
 
-`out.mp4` lands in the same folder.
+`out.mp4` lands in the same folder. For an Android phone, put `PLATFORM=android` in front of the last command, or set
+it in `project.env`.
 
 ## Make it yours
 
@@ -64,4 +65,5 @@ video, it swaps them for your app's UI.
 
 ## License
 
-MIT
+MIT. The Android fonts in `app-3d-video/template/android/` keep their own licences, in the `licenses` folder there:
+Google Sans Flex (SIL Open Font License 1.1) and Material Symbols (Apache License 2.0). Both are cut-down copies.

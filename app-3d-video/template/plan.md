@@ -21,5 +21,6 @@ and which parts are illustrative (photo, times, sample data, time-lapses, the ma
 
 Score (score.swift): Karplus-Strong ukulele strums, marimba, whistled melody, plucked bass, finger snaps, shaker,
 tambourine, soft pad; mascot landings are tuned marimba notes; the end card closes on a synthesized E-major chime.
+`PLATFORM=android` renders the same plan on an Android phone (SKILL.md, "iOS, Android or both").
 Build: `bash mv3d.sh audio` · `bash mv3d.sh stills <beats>` · `bash mv3d.sh video` · `bash mv3d.sh frames out.mp4 <seconds>`.
 3D is rendered in two passes: phone + shadows (mascot invisible but casting) under the cream scrim, mascot on top.

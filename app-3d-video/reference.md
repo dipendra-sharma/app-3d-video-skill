@@ -70,6 +70,34 @@ lid hops and foot taps use the same swing (`sw()` in scenes.swift). Target −13
 - `frames` (probe) takes SECONDS; `stills` takes BEATS. 20 s = 32 beats at 96 BPM.
 - Render cost: 20 s at 60 fps, SUB=5, two passes ≈ 5 min on an Apple-silicon Mac; run it in the background.
 
+## Android
+
+`device.swift` holds both phones (`IPHONE`, `ANDROID_PHONE`), the fonts and the icons. Everything on the phone is
+drawn in screen points, 402 wide on both platforms; the Android screen is 902 high (1080 × 2424), the iPhone 874.
+Use `SCR.width` and `SCR.height`, never the numbers.
+
+| Part | iOS | Android |
+|---|---|---|
+| Body | 71.9 × 150.0 × 8.25 mm, 5 buttons | 72.0 × 152.8 × 8.5 mm, power above volume on the right; no brand |
+| Cutout | Dynamic Island | centred punch hole |
+| Type | SF Pro, SF Pro Rounded | Google Sans Flex (`ROND` axis 100 for the rounded style) |
+| Icons | SF Symbols | Material Symbols Rounded, filled |
+| Lock screen | `iosClock`: date over clock, padlock, home bar | `androidClock`: clock over date, fingerprint, square shortcuts, gesture bar |
+| Last dose | Lock Screen widgets | silent notification, full width under the clock |
+
+- Fonts: Apple's licence allows SF Pro only in mock-ups of software for Apple systems, so Android uses neither SF Pro
+  nor SF Symbols. The Android files
+  in `template/android/` are cut down to Latin (with Vietnamese) and 14 icons. Other scripts fall back to a system
+  font: for those locales, put a full font in their place.
+- Icons: scenes keep the SF Symbol names, and `MATERIAL_ICONS` maps each one. A name with no match stops the render
+  and says so. To add one, take its code from fonts.google.com/icons, cut a new `MaterialSymbols.ttf` with
+  `pyftsubset --unicodes=...` that also keeps the old codes, and add it to the map.
+- Another phone: copy `ANDROID_PHONE` and change the numbers. Keep the screen 402 points wide, and set `mmPerPoint` to
+  the screen's width in mm / 402.
+- Cards on the phone must be opaque: half-transparent white turns grey in the 3D pass.
+- Illustrative on Android: the countdown card low on the lock screen (stock Android 16 lists every notification under
+  the clock) and the centred clock (stock Android 16 moves it to the left when there are notifications).
+
 ## Second device (not built yet; plan for these)
 
 The template has one phone. `s3dPhone(screen:w:h:d:corner:finish:)` takes any size in mm, so a Watch or iPad is
@@ -85,5 +113,5 @@ another call with its own dimensions and its own `S3DCanvas` screen (a band or s
 
 Real: UI layouts, palettes, strings and states read from the repo for each feature shown; app icon colours; the app's
 own sound if used.
-Illustrative: the photo, iOS clock tint, all times and sample data, time-lapses, the mascot and every bounce, UI
+Illustrative: the photo, clock tint, all times and sample data, time-lapses, the mascot and every bounce, UI
 reacting to the mascot, anything animated that is a still image in the real app.

@@ -29,10 +29,13 @@ let SHADE: UInt32 = 0x5A4636         // warm neutral shadow tint
 let LOCK_INK: UInt32 = 0x3B342E      // iOS clock and widgets, dark on a light photo
 
 // MARK: - constants
-let MMPT: CGFloat = 66.5 / 402          // mm per iOS point on the screen (402 × 874 pt display)
+let SCR = DEVICE.screen
+let MMPT = DEVICE.mmPerPoint
+let LOCK_SCREEN = PLATFORM == .ios ? "Lock Screen" : "lock screen"
 let PX: CGFloat = 3                     // canvas pixels per point
-let PH_W: CGFloat = 71.9, PH_H: CGFloat = 150.0, PH_D: CGFloat = 8.25
-let SCR_R: CGFloat = 9.4
+let CANVAS_W = Int(SCR.width * PX), CANVAS_H = Int(SCR.height * PX)
+let PH_W = DEVICE.width, PH_H = DEVICE.height, PH_D = DEVICE.depth
+let SCR_R = DEVICE.screenCorner
 let FORM_TABLET: UInt32 = 0x00C7BE      // sample app: tablet colour
 let INKL: UInt32 = 0x252A3B             // sample app: wallpaper ink on light backgrounds
 // sample app: Live Activity light palette
@@ -53,6 +56,7 @@ func sw(_ b: Double) -> Double { let i = floor(b), f = b - i; return i + (abs(f 
 func rfont(_ s: CGFloat, _ w: NSFont.Weight) -> NSFont { font(s, w, rounded: true) }
 /// SF Pro Rounded with monospaced digits (the Live Activity timer). Kern 0.001 keeps its glyph cache apart.
 func rmono(_ s: CGFloat, _ w: NSFont.Weight) -> NSFont {
+    if PLATFORM == .android { return font(s, w, rounded: true, mono: true) }
     let base = NSFont.monospacedDigitSystemFont(ofSize: s, weight: w)
     if let d = base.fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: s) { return f }
     return base
@@ -60,6 +64,7 @@ func rmono(_ s: CGFloat, _ w: NSFont.Weight) -> NSFont {
 var symCache2: [String: CGImage] = [:]
 /// SF Symbol, rendered at 6× the requested point size and tinted. Works in both the 3×-scaled canvases and the 2D frame.
 func sym(_ name: String, _ pt: CGFloat, _ c: CGPoint, _ col: CGColor, weight: NSFont.Weight = .semibold, alpha: CGFloat = 1) {
+    if PLATFORM == .android { return materialIcon(name, pt, c, col, alpha: alpha) }
     let key = "\(name)|\(pt)|\(weight.rawValue)"
     var im = symCache2[key]
     if im == nil {
@@ -139,7 +144,7 @@ func relText(_ s: Double) -> String {          // iOS 18+ DateReference style: "
 func ellGlow(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat, _ col: UInt32, _ a: Double) {
     save { ctx.translateBy(x: c.x, y: c.y); ctx.scaleBy(x: 1, y: ry / rx); radial(.zero, rx, [C(col, a), C(col, 0)], [0, 0.7]) }
 }
-let LEAVES = blurImg(makeImage(1206, 2622) { _ in
+let LEAVES = blurImg(makeImage(CANVAS_W, CANVAS_H) { _ in
     ctx.scaleBy(x: PX, y: PX)
     let col = C(0x5E4C3B)
     func leaf(_ x: CGFloat, _ y: CGFloat, _ len: CGFloat, _ ang: CGFloat) {
@@ -155,21 +160,21 @@ let LEAVES = blurImg(makeImage(1206, 2622) { _ in
 /// The user's own photo as the background (the content sits straight on it): illustrative, a beige wall
 /// in morning light with a plant's shadow. Any photo works; this one keeps the frame neutral.
 func drawPhotoWall() {
-    linear(nil, [C(0xEEE6DA), C(0xE7DDCF), C(0xDCD0BF)], CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 874), [0, 0.55, 1])
+    linear(nil, [C(0xEEE6DA), C(0xE7DDCF), C(0xDCD0BF)], CGPoint(x: 0, y: 0), CGPoint(x: 0, y: SCR.height), [0, 0.55, 1])
     save { ctx.translateBy(x: 290, y: 200); ctx.rotate(by: -0.4); ctx.scaleBy(x: 1, y: 1.7); radial(.zero, 250, [C(0xFFFBF2, 0.9), C(0xFFFBF2, 0)]) }
     img(LEAVES, FULL_WALL, alpha: 0.16)
-    radial(CGPoint(x: 60, y: 860), 420, [C(0xCDBEA8, 0.45), C(0xCDBEA8, 0)])
+    radial(CGPoint(x: 60, y: SCR.height - 14), 420, [C(0xCDBEA8, 0.45), C(0xCDBEA8, 0)])
 }
-let FULL_WALL = CGRect(x: 0, y: 0, width: 402, height: 874)
-let WALL = makeImage(1206, 2622) { _ in ctx.scaleBy(x: PX, y: PX); drawPhotoWall() }
+let FULL_WALL = CGRect(origin: .zero, size: SCR)
+let WALL = makeImage(CANVAS_W, CANVAS_H) { _ in ctx.scaleBy(x: PX, y: PX); drawPhotoWall() }
 
 // MARK: - 3D world
 let R3 = S3D(width: W, height: H)
-let CV_WALL = R3.canvas(width: 1206, height: 2622)     // full screen
-let CV_BOX = R3.canvas(width: 1206, height: 2622)      // full screen
-let CV_CLOCK = R3.canvas(width: 1206, height: 2622)    // full screen
-let WID_R = CGRect(x: 50, y: 194, width: 302, height: 112)
-let CV_WID = R3.canvas(width: 906, height: 336)
+let CV_WALL = R3.canvas(width: CANVAS_W, height: CANVAS_H)     // full screen
+let CV_BOX = R3.canvas(width: CANVAS_W, height: CANVAS_H)      // full screen
+let CV_CLOCK = R3.canvas(width: CANVAS_W, height: CANVAS_H)    // full screen
+let WID_R = PLATFORM == .ios ? CGRect(x: 50, y: 194, width: 302, height: 112) : CGRect(x: 8, y: 194, width: 386, height: 112)
+let CV_WID = R3.canvas(width: Int(WID_R.width * PX), height: Int(WID_R.height * PX))
 let LA_R = CGRect(x: 0, y: 576, width: 402, height: 200)
 let CV_LA = R3.canvas(width: 1206, height: 600)
 
@@ -189,12 +194,12 @@ func screenPlane(_ r: CGRect, corner: CGFloat, material: SCNMaterial, order: Int
     p.cornerRadius = corner; p.cornerSegmentCount = 24
     p.materials = [material]
     let n = SCNNode(geometry: p)
-    n.position = SCNVector3((r.midX - 201) * MMPT, (437 - r.midY) * MMPT, PH_D / 2 + 0.06 + dz)
+    n.position = SCNVector3((r.midX - SCR.width / 2) * MMPT, (SCR.height / 2 - r.midY) * MMPT, PH_D / 2 + 0.06 + dz)
     n.renderingOrder = order
     n.castsShadow = false
     return n
 }
-let FULL = CGRect(x: 0, y: 0, width: 402, height: 874)
+let FULL = CGRect(origin: .zero, size: SCR)
 /// Glass sheen: one soft diagonal band, added on top of the screen and slid with the camera angle.
 let SHEEN = makeImage(512, 1024) { r in
     save {
@@ -221,12 +226,12 @@ func shadowCatcher(_ w: CGFloat, _ h: CGFloat) -> SCNNode {
 }
 func buildPhone() -> Phone3D {
     let root = SCNNode()
-    let path = NSBezierPath(roundedRect: NSRect(x: -PH_W / 2, y: -PH_H / 2, width: PH_W, height: PH_H), xRadius: 12.4, yRadius: 12.4)
+    let path = NSBezierPath(roundedRect: NSRect(x: -PH_W / 2, y: -PH_H / 2, width: PH_W, height: PH_H), xRadius: DEVICE.bodyCorner, yRadius: DEVICE.bodyCorner)
     path.flatness = 0.02
     let shape = SCNShape(path: path, extrusionDepth: PH_D)
-    shape.chamferMode = .both; shape.chamferRadius = 2.0; shape.chamferProfile = s3dRoundProfile()
-    // a soft, neutral titanium rim
-    let ti = s3dPBR(NSColor(srgbRed: 0.74, green: 0.70, blue: 0.64, alpha: 1), metal: 1, rough: 0.3)
+    shape.chamferMode = .both; shape.chamferRadius = DEVICE.edgeRadius; shape.chamferProfile = s3dRoundProfile()
+    // a soft, neutral metal rim
+    let ti = s3dPBR(DEVICE.rim, metal: 1, rough: DEVICE.rimRoughness)
     let glassBlack = s3dPBR(NSColor(white: 0.012, alpha: 1), metal: 0, rough: 0.05)
     let back = s3dPBR(NSColor(srgbRed: 0.78, green: 0.75, blue: 0.70, alpha: 1), metal: 0, rough: 0.5)
     shape.materials = [glassBlack, back, ti, ti, ti]
@@ -237,8 +242,7 @@ func buildPhone() -> Phone3D {
         b.materials = [ti]
         let n = SCNNode(geometry: b); n.position = SCNVector3(x, y, 0); n.castsShadow = false; root.addChildNode(n)
     }
-    btn(-PH_W / 2 - 0.3, 44, 6.5); btn(-PH_W / 2 - 0.3, 27, 12); btn(-PH_W / 2 - 0.3, 12, 12)
-    btn(PH_W / 2 + 0.3, 31, 19); btn(PH_W / 2 + 0.3, -26, 16)
+    for b in DEVICE.buttons { btn(b.side.rawValue * (PH_W / 2 + 0.3), b.y, b.length) }
 
     let wall = screenPlane(FULL, corner: SCR_R, material: layerMaterial(CV_WALL.texture, opaque: true), order: 1)
     let gm = SCNMaterial()
@@ -298,7 +302,7 @@ let FLOOR = { () -> SCNNode in
     n.position = SCNVector3(0, CGFloat(FLOOR_Y), CGFloat(FLOOR_Z))
     return n
 }()
-let VERSION3D = s3dHeadline(APP_VERSION, font: NSFont(name: "SFProRounded-Heavy", size: 100) ?? font(100, .heavy, rounded: true), depth: 22, chamfer: 0,
+let VERSION3D = s3dHeadline(APP_VERSION, font: versionFont(), depth: 22, chamfer: 0,
                             flatness: 0.15, unit: 0.000235,
                             face: { let m = s3dPBR(rgb(MASCOT_TOP, 1.07), metal: 0, rough: 0.25); m.clearCoat.contents = 1.0; return m }(),
                             side: s3dPBR(rgb(MASCOT_TOP, 0.7), metal: 0, rough: 0.35),
@@ -415,8 +419,8 @@ func phoneOff(_ b: Double) -> SIMD3<Double> {
 // MARK: - surfaces the capsule stands on (screen points → STAGE mm)
 let GLASS_Z = Double(PH_D / 2) + 0.06
 let SZ_HERO = 9.5, SZ_LA = 4.2, SZ_TOP = 3.4, SZ_BOX = 2.9
-func scrX(_ x: Double) -> Double { (x - 201) * Double(MMPT) }
-func scrY(_ y: Double) -> Double { (437 - y) * Double(MMPT) }
+func scrX(_ x: Double) -> Double { (x - Double(SCR.width) / 2) * Double(MMPT) }
+func scrY(_ y: Double) -> Double { (Double(SCR.height) / 2 - y) * Double(MMPT) }
 func onGlass(_ x: Double, _ y: Double, _ size: Double, _ b: Double) -> SIMD3<Double> {
     SIMD3(scrX(x), scrY(y), GLASS_Z + size + 0.8) + phoneOff(b)
 }
@@ -555,7 +559,7 @@ func pose3D(_ b: Double) {
     PHONE_HIDDEN = b < 2.7 || b > 27.7
     // the Last Dose widget gets bumped from below at 12 and pops
     let bump = knock(b, B_BUMP, 1, period: 0.34, decay: 0.14)
-    PHONE.wid.position.y = CGFloat((437 - WID_R.midY) * MMPT) + CGFloat(1.6 * bump)
+    PHONE.wid.position.y = (SCR.height / 2 - WID_R.midY) * MMPT + CGFloat(1.6 * bump)
     let ws = 1 + 0.05 * bump
     PHONE.wid.scale = v3(ws, ws, 1)
 
@@ -606,12 +610,12 @@ func refresh(_ id: Int, _ c: S3DCanvas, origin: CGPoint, key: String, _ f: () ->
 }
 func wake(_ b: Double) -> Double { oCubic(pr(b, 2.85, 0.5)) }   // raise to wake
 
-// L0 · wallpaper, Dynamic Island
+// L0 · wallpaper, camera cutout
 func wallLayer(_ b: Double) {
     let w = wake(b)
     img(WALL, FULL)
     if w < 1 { fillRect(FULL, C(0x000000, 1 - w)) }
-    fill(rr(CGRect(x: 138, y: 11, width: 126, height: 37), 18.5), C(0x000000))
+    fill(rr(DEVICE.cutout, DEVICE.cutout.height / 2), C(0x000000))
 }
 
 // L1 · sample week pill box (light ink), in mockup units u. Builds in at 14.8; the capsule's hops knock each lid.
@@ -712,32 +716,59 @@ func weekBox(_ b: Double) {
     }
 }
 
-// L2 · clock (iOS draws this part: status bar, padlock, date, time, bottom controls). Dark on a light photo.
+// L2 · clock (the system draws this part: status bar, date, time, bottom controls). Dark on a light photo.
 func clockLayer(_ b: Double) {
     let w = CGFloat(wake(b))
     guard w > 0.001 else { return }
     save {
         setA(w)
         let s = simTime(b)
-        sym("wifi", 13, CGPoint(x: 330, y: 30), C(LOCK_INK), weight: .semibold)
-        sym("battery.100percent", 15, CGPoint(x: 364, y: 30), C(LOCK_INK), weight: .regular)
-        sym("lock.fill", 15, CGPoint(x: 201, y: 68), C(LOCK_INK, 0.9))
-        text("Saturday, October 17", font(21, .semibold), 201, 106, align: 0.5, .solid(C(LOCK_INK, 0.85)))
-        text(clockStr(s), font(112, .semibold), 201, 202, align: 0.5, .solid(C(LOCK_INK, 0.9)), kern: -3.2)
-        for (x, name) in [(62.0, "flashlight.off.fill"), (340.0, "camera.fill")] {
-            fill(circlePath(CGPoint(x: x, y: 806), 25), C(0x000000, 0.10))
-            sym(name, 17, CGPoint(x: x, y: 806), C(LOCK_INK, 0.85))
+        switch PLATFORM {
+        case .ios: iosClock(s)
+        case .android: androidClock(s)
         }
-        fill(rr(CGRect(x: 134, y: 859, width: 134, height: 5), 2.5), C(LOCK_INK, 0.85))
     }
 }
+func iosClock(_ s: Double) {
+    sym("wifi", 13, CGPoint(x: 330, y: 30), C(LOCK_INK), weight: .semibold)
+    sym("battery.100percent", 15, CGPoint(x: 364, y: 30), C(LOCK_INK), weight: .regular)
+    sym("lock.fill", 15, CGPoint(x: 201, y: 68), C(LOCK_INK, 0.9))
+    text("Saturday, October 17", font(21, .semibold), 201, 106, align: 0.5, .solid(C(LOCK_INK, 0.85)))
+    text(clockStr(s), font(112, .semibold), 201, 202, align: 0.5, .solid(C(LOCK_INK, 0.9)), kern: -3.2)
+    for (x, name) in [(62.0, "flashlight.off.fill"), (340.0, "camera.fill")] {
+        fill(circlePath(CGPoint(x: x, y: 806), 25), C(0x000000, 0.10))
+        sym(name, 17, CGPoint(x: x, y: 806), C(LOCK_INK, 0.85))
+    }
+    fill(rr(CGRect(x: 134, y: 859, width: 134, height: 5), 2.5), C(LOCK_INK, 0.85))
+}
+func androidClock(_ s: Double) {
+    for (x, name) in [(322.0, "wifi"), (343.0, "cellularbars"), (366.0, "battery.100percent")] {
+        sym(name, 13, CGPoint(x: x, y: 28), C(LOCK_INK))
+    }
+    text(clockStr(s), font(104, .medium, rounded: true), SCR.width / 2, 156, align: 0.5, .solid(C(LOCK_INK, 0.9)), kern: -2)
+    text("Sat, Oct 17", font(19, .medium), SCR.width / 2, 186, align: 0.5, .solid(C(LOCK_INK, 0.85)))
+    let y = SCR.height - 68
+    for (x, name) in [(56.0, "flashlight.off.fill"), (346.0, "camera.fill")] {
+        fill(rr(CGRect(x: x - 26, y: y - 26, width: 52, height: 52), 18), C(0x000000, 0.10))
+        sym(name, 18, CGPoint(x: x, y: y), C(LOCK_INK, 0.85))
+    }
+    fill(circlePath(CGPoint(x: SCR.width / 2, y: y), 30), C(0x000000, 0.10))
+    sym("touchid", 26, CGPoint(x: SCR.width / 2, y: y), C(LOCK_INK, 0.85))
+    fill(rr(CGRect(x: SCR.width / 2 - 53, y: SCR.height - 14, width: 106, height: 4), 2), C(LOCK_INK, 0.85))
+}
 
-// L3 · Last Dose widgets: accessoryRectangular + accessoryCircular. Flips to "now" on the bump.
+// L3 · Last Dose: iOS accessoryRectangular + accessoryCircular widgets, an Android silent notification. Flips to "now" on the bump.
+func notificationCard(alpha: Double) {
+    fill(rr(CGRect(x: 16, y: 204, width: 370, height: 86), 28), C(0xF8F3EA, alpha))
+    fill(circlePath(CGPoint(x: 45, y: 247), 15), C(FORM_TABLET, alpha))
+    tabletGlyph(CGPoint(x: 45, y: 247), 15, C(0xFFFFFF, alpha))
+}
 func widgetLayer(_ b: Double) {
     let w = CGFloat(wake(b))
     guard w > 0.001 else { return }
     let s = simTime(b)
     let flipT = oCubic(pr(b, B_BUMP, 0.22))
+    if PLATFORM == .android { notificationCard(alpha: Double(w)) }
     let prevElapsed = s + 86400 - (21 * 3600 + 30 * 60)     // Atorvastatin, 9:30 PM yesterday
     let nowElapsed = max(0, s - T_DUE)                       // Metformin, logged at 8:00 AM
     for (k, a) in [(0, 1 - flipT), (1, flipT)] where a > 0.001 {
@@ -752,7 +783,7 @@ func widgetLayer(_ b: Double) {
             text("LAST DOSE", rfont(12, .bold), rx + 15.5, ry + 21.8, .solid(C(LOCK_INK, 0.62)), kern: 0.6)
             text(rel, rfont(17, .bold), rx, ry + 43, .solid(C(LOCK_INK, 0.92)))
             text(line3, rfont(12, .medium), rx, ry + 60, .solid(C(LOCK_INK, 0.85)))
-            let cc = CGPoint(x: 287, y: 250)
+            let cc = CGPoint(x: PLATFORM == .ios ? 287 : 336, y: 250)
             strokeP(circlePath(cc, 32.5), C(LOCK_INK, 0.18), 5.5)
             if ring > 0.002 {
                 let path = CGMutablePath()
@@ -1042,10 +1073,10 @@ func render(_ t: Double, frame: Int) {
     drawSparks(SPARKS_END, proj(FLOOR_PT + SIMD3(0, 2 * CAP_HALF * SZ_HERO + 4, 0)), b, 28.0, 1.1)
     // copy
     headline(["Your", "meds,"], ["right", "where", "you", "look."], start: 1.25, out: 3.1, b: b, label: (LABEL, 0.6))
-    headline(["A", "little", "heads-up"], ["before", "each", "dose."], start: 4.4, out: 11.3, b: b, sub: ("Took it? Tap Taken on the Lock Screen.", 8.0, "PRO"))
+    headline(["A", "little", "heads-up"], ["before", "each", "dose."], start: 4.4, out: 11.3, b: b, sub: ("Took it? Tap Taken on the \(LOCK_SCREEN).", 8.0, "PRO"))
     headline(["“Did", "I", "take", "it?”"], ["Just", "glance."], start: 12.15, out: 15.25, b: b)
     headline(["Your", "whole", "week,"], ["always", "in", "sight."], start: 16.15, out: 23.3, b: b, sub: ("Your pill box, as your wallpaper.", 18.0, "PRO"))
-    headline(["Less", "to", "remember."], ["Your", "Lock", "Screen", "has", "it."], start: 24.0, out: 27.1, b: b)
+    headline(["Less", "to", "remember."], ["Your"] + LOCK_SCREEN.components(separatedBy: " ") + ["has", "it."], start: 24.0, out: 27.1, b: b)
     endCard(b)
     finish(frame: frame, t: t, vignetteStrength: 0.08)
     let fo = pr(t, DURATION - 0.35, 0.35)

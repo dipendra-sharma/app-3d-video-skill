@@ -1,13 +1,13 @@
 ---
 name: app-3d-video
-description: Use when the user asks for a 3D promo, teaser, launch, "coming soon", "what's new" or feature video for their iOS app, with a real 3D iPhone and a mascot character that hops around and presses the app's UI, or a revision or localized cut of such a video.
+description: Use when the user asks for a 3D promo, teaser, launch, "coming soon", "what's new" or feature video for their iOS or Android app, with a real 3D iPhone or Android phone and a mascot character that hops around and presses the app's UI, or a revision or localized cut of such a video.
 ---
 
 # App 3D video
 
 ## Overview
 
-A 20 s vertical video rendered entirely on this Mac: a real SceneKit iPhone in a bright ivory world, the app's
+A 20 s vertical video rendered entirely on this Mac: a real SceneKit iPhone or Android phone in a bright ivory world, the app's
 mascot as a character that hops on and presses the real UI, value-first headlines, and an original swing score that
 lands every hop on a marimba note. `template/` is a complete example project (a medication-reminder app called
 "MyApp") and runs as is. Change the story, UI, data, brand and music; keep the look unless the user asks otherwise.
@@ -40,10 +40,29 @@ The sample scenes (Live Activity card, Lock Screen widget, a week pill box wallp
 Replace them with the user's own UI, keeping the techniques: per-frame 2D canvases mapped onto the phone screen,
 the mascot standing on and pressing elements, time-lapses driven by one clock.
 
+## iOS, Android or both
+
+`PLATFORM` in `project.env` picks the phone: `ios` (default) or `android`. The environment wins over the file, so one
+project renders both:
+
+```bash
+PLATFORM=ios bash mv3d.sh video ios.mp4
+PLATFORM=android bash mv3d.sh video android.mp4
+```
+
+It swaps the phone, camera cutout, buttons, lock screen, system words ("Lock Screen" or "lock screen"), fonts and
+icons. The story, mascot, camera moves and score stay the same. Your app's own UI does not change by itself: when the
+two apps look different, branch on `PLATFORM` in that layer. Never show an iOS screen on the Android phone, or the
+other way round. Details and limits: reference.md, "Android".
+
+If the repo has both apps (Flutter, React Native, or an `ios/` and an `android/` folder), ask which one, or both.
+Never use the Android video in an App Store listing: Apple's review guideline 2.3.10 bans other mobile platforms there.
+
 ## Workflow
 
 1. **Facts.** Read the user's repo for each feature: real strings, layout, palette, states, paid-tier gating, the
-   app icon's colours (they become the mascot's). Ask what the code can't answer (which features, exact names, free
+   app icon's colours (they become the mascot's). On Android, look in `res/values/strings.xml`, `ui/theme/`,
+   the Compose screens or `res/layout/`, and `res/mipmap-*`. Ask what the code can't answer (which features, exact names, free
    or paid, teaser or launch, length; default 20 s vertical). A feature with no UI in the repo yet: ask for a design
    or screenshot. Without one, draw it from the app's design system, list it as illustrative, and show it on the
    first stills sheet.
@@ -72,7 +91,7 @@ the mascot standing on and pressing elements, time-lapses driven by one clock.
 ## Look contract
 
 - Ivory/oat world with a soft sun. No dark studio background, no saturated pink.
-- Neutral titanium phone, photo-style beige wallpaper, dark ink clock, light palettes for on-screen cards.
+- Neutral metal phone, photo-style beige wallpaper, dark ink clock, light palettes for on-screen cards.
 - SF Pro Rounded **heavy** headlines; line 2 is the orange gradient.
 - The mascot interacts (lands, stomps, head-bumps, hops across elements). It never just orbits or poses.
 - Real soft shadows. No DOF, no bloom.
@@ -81,6 +100,7 @@ the mascot standing on and pressing elements, time-lapses driven by one clock.
 
 | Mistake | Fix |
 |---|---|
+| iOS-only words or features on Android (Live Activity, Dynamic Island, Lock Screen widget) | Use the Android ones: ongoing notification, silent notification, home screen widget |
 | Passing beats to `frames` or seconds to `stills` | `frames` = seconds, `stills` = beats (20 s = 32 beats) |
 | Mascot leaves a button the instant it lands | Dwell about 0.2 beat so the press reads |
 | Mascot stands on the time or label | Place it beside the info it would cover |

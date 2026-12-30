@@ -98,7 +98,9 @@ func load(_ p: String) -> CGImage {
 }
 
 // MARK: - type
+var FONT_OVERRIDE: ((CGFloat, NSFont.Weight, Bool, Bool) -> NSFont)?
 func font(_ size: CGFloat, _ w: NSFont.Weight, rounded: Bool = false, mono: Bool = false) -> NSFont {
+    if let FONT_OVERRIDE { return FONT_OVERRIDE(size, w, rounded, mono) }
     if mono { return NSFont.monospacedDigitSystemFont(ofSize: size, weight: w) }
     let f = NSFont.systemFont(ofSize: size, weight: w)
     if rounded, let d = f.fontDescriptor.withDesign(.rounded) { return NSFont(descriptor: d, size: size)! }

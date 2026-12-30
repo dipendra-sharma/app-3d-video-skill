@@ -5,7 +5,7 @@
 #   bash mv3d.sh video [out.mp4]          full render, SUB=5 motion blur, two 3D passes per sub-frame
 #   bash mv3d.sh frames out.mp4 2.5,6.3   extract frames from a finished MP4 — SECONDS, not beats
 #   PLATFORM=android bash mv3d.sh ...     the same project on an Android phone (default: PLATFORM in project.env)
-set -e
+set -eo pipefail
 SKILL="${MOTION_VIDEO_SKILL:-$HOME/.claude/skills/motion-video}"
 P="$(cd "$(dirname "$0")" && pwd)"; CMD="$1"
 ASKED_PLATFORM="${PLATFORM:-}"
